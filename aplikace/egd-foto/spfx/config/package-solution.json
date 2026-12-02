@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "egd-foto-detekce-fve-client-side-solution",
+    "id": "505027e4-7a89-414e-88a6-683f22b4d4d6",
+    "version": "1.0.0.28",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": false,
+    "isDomainIsolated": false,
+    "developer": { "name": "EG.D workshop lab", "websiteUrl": "", "privacyUrl": "", "termsOfUseUrl": "", "mpnId": "Undefined-1.23.2" },
+    "metadata": {
+      "shortDescription": { "default": "Detekce FVE z leteckych snimku (lokalni ONNX model v prohlizeci)." },
+      "longDescription": { "default": "Detekce fotovoltaiky z leteckych snimku. YOLOv8-seg model bezi v prohlizeci pres onnxruntime-web; model a wasm v SiteAssets webu." },
+      "screenshotPaths": [], "videoUrl": "", "categories": []
+    },
+    "features": [{
+      "title": "egd-foto-detekce-fve Feature",
+      "description": "Aktivuje web part Detekce FVE.",
+      "id": "d78dbad0-296e-47a3-89a8-e7831c797e52",
+      "version": "1.0.0.28"
+    }]
+  },
+  "paths": { "zippedPackage": "solution/egd-foto-detekce-fve.sppkg" }
+}
