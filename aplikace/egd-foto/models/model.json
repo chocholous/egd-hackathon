@@ -1,0 +1,8 @@
+{
+  "file": "yolov8s-seg-solar-panels.onnx",
+  "inputSize": 640,
+  "inputName": "images",
+  "outputName": "output0",
+  "classes": ["solar-panel"],
+  "outputLayout": "yolov8"
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "finloop-v8s-seg",
+    "label": "Model A – univerzální detektor panelů (YOLOv8s)",
+    "short": "Univerzální detektor solárních panelů",
+    "file": "yolov8s-seg-solar-panels.onnx",
+    "inputSize": 640,
+    "inputName": "images",
+    "outputName": "output0",
+    "classes": [
+      "solar-panel"
+    ],
+    "outputLayout": "yolov8",
+    "weight": 1,
+    "desc": "Malý a rychlý univerzální model, trénovaný na leteckých snímcích střech a polí.",
+    "conf": 0.25,
+    "iou": 0.45,
+    "tile": "auto",
+    "tta": false
+  },
+  {
+    "id": "cyrille-yolo26l",
+    "label": "Model B – specialista na střechy (Francie, ortofoto)",
+    "short": "Specialista na střechy domů",
+    "file": "candidates/cyrille37_yolo26l_solar_panel-s4.onnx",
+    "inputSize": 640,
+    "inputName": "images",
+    "outputName": "output0",
+    "classes": [
+      "solar-panel"
+    ],
+    "outputLayout": "yolo26",
+    "weight": 1,
+    "desc": "Velký model trénovaný na francouzských ortofotech IGN.",
+    "conf": 0.25,
+    "iou": 0.45,
+    "tile": "auto",
+    "tta": false
+  },
+  {
+    "id": "agademer-v26l-seg",
+    "label": "Model C – solární parky a města (nová generace)",
+    "short": "Parky a města, nová generace",
+    "file": "candidates/agademer_v26l_segment_300ep.onnx",
+    "inputSize": 960,
+    "inputName": "images",
+    "outputName": "output0",
+    "classes": [
+      "building",
+      "photovoltaic panel"
+    ],
+    "pvClasses": [
+      1
+    ],
+    "outputLayout": "yolo26",
+    "weight": 1,
+    "desc": "Model YOLO26 trénovaný na ortofotech měst a solárních farem; budovy ignoruje.",
+    "conf": 0.25,
+    "iou": 0.45,
+    "tile": "auto",
+    "tta": false
+  },
+  {
+    "id": "agademer-v8l-det",
+    "label": "Model D – solární parky a města (klasický)",
+    "short": "Parky a města, klasický model",
+    "file": "candidates/agademer_v8l_detect_1000ep.onnx",
+    "inputSize": 960,
+    "inputName": "images",
+    "outputName": "output0",
+    "classes": [
+      "building",
+      "photovoltaic panel"
+    ],
+    "pvClasses": [
+      1
+    ],
+    "outputLayout": "yolov8",
+    "weight": 1,
+    "desc": "Model YOLOv8l, stejná trénovací data jako Model C; budovy ignoruje.",
+    "conf": 0.25,
+    "iou": 0.45,
+    "tile": "auto",
+    "tta": false
+  },
+  {
+    "id": "bdappv-segformer-b0",
+    "label": "Model E – plošná segmentace (BDAPPV)",
+    "short": "Plošné vyznačení panelů na snímku",
+    "file": "candidates/bdappv_segformer_b0_ign.onnx",
+    "inputSize": 416,
+    "inputName": "input",
+    "outputName": "logits",
+    "classes": [
+      "pv"
+    ],
+    "outputLayout": "segmask",
+    "minAreaPx": 100,
+    "weight": 1,
+    "desc": "Označí každý pixel panelu; počítá souvislé plochy a jejich výměru.",
+    "conf": 0.25,
+    "iou": 0.45,
+    "tile": "auto",
+    "tta": false,
+    "maskThreshold": 0.5
+  }
+]

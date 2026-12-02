@@ -1,0 +1,12 @@
+{
+  "file": "candidates/bdappv_segformer_b0_ign.onnx",
+  "inputSize": 416,
+  "inputName": "input",
+  "outputName": "logits",
+  "outputLayout": "segmask",
+  "classes": ["pv"],
+  "normalize": "imagenet",
+  "maskThreshold": 0.5,
+  "minAreaPx": 100,
+  "targetGsd": 0.2
+}

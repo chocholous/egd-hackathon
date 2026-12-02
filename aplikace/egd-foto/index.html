@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrola fotovoltaiky</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<div id="splash" class="splash" role="status" aria-live="polite">
+  <div class="scard">
+    <div class="brand"><span class="logo">EG.D</span><span class="appname">Kontrola fotovoltaiky</span></div>
+    <ol class="steps">
+      <li id="spModels" class="run"><span class="dot"></span><div class="sb"><b class="t">Modely pro hledání panelů</b><span class="d">Stahujeme je do prohlížeče, poprvé to chvíli trvá.</span><div class="bar"><div></div></div></div><span class="tag"></span></li>
+      <li id="spGpu" class="run"><span class="dot"></span><div class="sb"><b class="t">Grafická karta</b><span class="d">Zjišťujeme, jestli můžeme počítat na grafické kartě.</span></div><span class="tag"></span></li>
+      <li id="spData" class="run"><span class="dot"></span><div class="sb"><b class="t">Data o místech</b><span class="d">Registr ERÚ, OpenStreetMap, katastr, památky a mřížka výroby.</span><div class="bar"><div></div></div></div><span class="tag"></span></li>
+      <li id="spSuggest" class="run"><span class="dot"></span><div class="sb"><b class="t">Našeptávač adres</b><span class="d">Ověřujeme spojení s registrem adres.</span></div><span class="tag"></span></li>
+    </ol>
+    <button type="button" id="spGo" class="link">Přeskočit</button>
+  </div>
+</div>
+<header class="top">
+  <div class="brand"><span class="logo">EG.D</span><h1 class="appname">Kontrola fotovoltaiky</h1></div>
+  <nav class="tabs" role="tablist" aria-label="Režim">
+    <button type="button" role="tab" id="tabOne" aria-selected="true" aria-controls="viewOne">Jedna adresa</button>
+    <button type="button" role="tab" id="tabMany" aria-selected="false" aria-controls="viewMany">Seznam z Excelu</button>
+  </nav>
+  <label class="sw-row storesw" id="storeSw" hidden title="Vypnuto = zkontrolovat znovu a přepsat uložené.">
+    <input type="checkbox" id="useStore" checked><span class="knob" aria-hidden="true"></span>Použít uložené
+  </label>
+</header>
+
+<main>
+<div id="viewOne" class="layout" role="tabpanel" aria-labelledby="tabOne">
+  <section class="card rail" aria-label="Nová kontrola">
+    <form id="addrForm" autocomplete="off">
+      <div class="search">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="text" id="addr" placeholder="Vinohradská 12, Praha" role="combobox" aria-label="Adresa" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" spellcheck="false">
+        <ul id="sugg" class="sugg" role="listbox" hidden></ul>
+      </div>
+      <p id="roiHint" class="hint">Kontrolujeme budovu, pozemek a pás 2 m kolem.</p>
+      <button type="submit" id="addrGo" class="primary">Zkontrolovat</button>
+      <div id="addrMsg" class="formmsg" role="status"></div>
+    </form>
+  </section>
+
+  <section class="stage history" id="history" aria-label="Vaše kontroly">
+    <div class="histhead"><button type="button" id="clear" class="link" hidden>Vymazat</button></div>
+    <p id="empty" class="empty">Výsledek se zobrazí tady</p>
+    <div id="results"></div>
+  </section>
+</div>
+
+<div id="viewMany" role="tabpanel" aria-labelledby="tabMany" hidden>
+  <section class="card" id="bUpload">
+    <div id="bDrop" class="drop big" tabindex="0">
+      <svg class="ico up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <div><b>Přetáhněte Excel nebo CSV</b><span class="hint">Jeden řádek = jedna adresa</span></div>
+      <button type="button" id="bPick" class="secondary">Vybrat soubor</button>
+      <input type="file" id="bFile" accept=".xlsx,.xlsm,.csv,.txt" hidden>
+    </div>
+    <p id="bErr" class="formmsg err" role="alert"></p>
+  </section>
+
+  <section class="layout" id="bPreview" hidden>
+    <div class="card rail">
+      <h2 class="h2" id="bTitle"></h2>
+      <label class="field">Sloupec s adresou<select id="bCol"></select></label>
+      <button type="button" id="bStart" class="primary">Zkontrolovat</button>
+      <div class="row"><span id="bEst" class="tag"></span><button type="button" id="bBack" class="link">Jiný soubor</button></div>
+    </div>
+    <div class="card stage"><ul id="bSample" class="sample"></ul></div>
+  </section>
+
+  <section class="layout" id="bRun" hidden>
+    <div class="card rail">
+      <h2 class="h2"><span id="bCount"></span> <span id="bEta" class="tag"></span></h2>
+      <div class="bar" role="progressbar" aria-valuemin="0" id="bBarWrap"><div id="bBar"></div></div>
+      <div class="now" id="bNow"></div>
+      <p class="hint">Nechte okno otevřené.</p>
+      <button type="button" id="bStop" class="link">Zastavit</button>
+    </div>
+    <div class="card stage"><ol class="btiles" id="bList"></ol></div>
+  </section>
+
+  <section id="bReview" hidden>
+    <div class="dock">
+      <div class="dtitle"><h2 class="h2">Zkontrolujte výsledky</h2><p class="hint">Nejisté jsou nahoře. Opravte verdikt tlačítky ANO/NE.</p></div>
+      <div class="chips" id="bSummary"></div>
+      <span id="bDockInfo" hidden></span>
+      <div class="dact"><button type="button" id="bNew" class="link">Nový seznam</button><button type="button" id="bCsv" class="primary">Stáhnout CSV</button></div>
+    </div>
+    <div class="rgrid" id="bGrid"></div>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+<span>Odhad z leteckého snímku · © ČÚZK, IPR Praha</span>
+<details class="admin" id="settings">
+  <summary>Nastavení</summary>
+  <div class="grid">
+    <fieldset class="wide models"><legend>Použité modely</legend><div id="modelList" class="mlist">Načítám…</div></fieldset>
+    <label hidden>Velikost „okolí“ (m)
+      <input type="number" id="areaSize" value="250" min="50" max="600" step="10">
+    </label>
+    <label hidden>Režim modelů
+      <select id="ensembleMode">
+        <option value="auto" selected>všechny modely + kombinace (výchozí)</option>
+        <option value="single">jen první zaškrtnutý model</option>
+        <option value="wbf">kombinace WBF</option>
+        <option value="vote">hlasování (≥2 modely)</option>
+      </select>
+    </label>
+    <label hidden>Práh skóre (prázdné = dle modelu)
+      <input type="number" id="scoreThr" min="0.01" max="1" step="0.01" placeholder="dle modelu">
+    </label>
+    <label hidden>Práh IoU (prázdné = dle modelu)
+      <input type="number" id="iouThr" min="0.05" max="1" step="0.01" placeholder="dle modelu">
+    </label>
+    <label hidden>Posuvné okno
+      <select id="localTiling">
+        <option value="" selected>dle modelu</option>
+        <option value="auto">automaticky (snímek &gt; 1280 px)</option>
+        <option value="on">vždy</option>
+        <option value="off">nikdy</option>
+      </select>
+    </label>
+    <label class="check" hidden><input type="checkbox" id="tta"> TTA (převrácení) u všech modelů</label>
+    <label class="check" hidden><input type="checkbox" id="releaseAfter"> Šetřit paměť (uvolnit model po použití)</label>
+  </div>
+</details>
+</footer>
+
+<template id="tplResult">
+  <article class="check">
+    <header class="chead">
+      <h3 class="title"></h3>
+      <span class="subtitle tag"></span>
+      <span class="badge"></span>
+    </header>
+    <div class="progress">
+      <div class="pic"><div class="slot"><figure class="imgwrap live" hidden><canvas></canvas><svg class="overlay" preserveAspectRatio="none"></svg><span class="lstate tag"></span></figure></div><p class="legend"><span class="ldate">Načítáme snímek…</span></p></div>
+      <div class="facts"><div class="verdict run"><span class="big"><span class="spin" aria-hidden="true"></span></span><b>Kontroluje se</b></div><ol class="steps"></ol></div>
+    </div>
+    <div class="outcome" hidden>
+      <div class="pic"><div class="slot"><figure class="imgwrap"><img alt="Letecký snímek s vyznačeným územím"><svg class="overlay" preserveAspectRatio="none"></svg></figure></div><p class="legend"></p></div>
+      <div class="facts">
+        <div class="verdict"></div>
+        <div class="rtabs" role="tablist" aria-label="Podrobnosti výsledku">
+          <button type="button" role="tab" data-p="vys" aria-selected="true" tabindex="0">Přehled</button>
+          <button type="button" role="tab" data-p="mis" aria-selected="false" tabindex="-1">O místě</button>
+          <button type="button" role="tab" data-p="mod" aria-selected="false" tabindex="-1">AI Modely</button>
+        </div>
+        <div class="rpanel" role="tabpanel" data-p="vys" tabindex="0"><div class="stack"><div class="zones"></div><div class="tags res"></div></div></div>
+        <div class="rpanel place" role="tabpanel" data-p="mis" tabindex="0" hidden><div class="pbody"></div></div>
+        <div class="rpanel expert" role="tabpanel" data-p="mod" tabindex="0" hidden><div class="stack">
+          <div class="src tags"></div>
+          <p class="snote hint"></p>
+          <p class="hint mhint">Přepínačem ukážete na snímku, co model označil.</p>
+          <ul class="mods"></ul>
+        </div></div>
+        <div class="actions"><button type="button" class="secondary again">Další adresa</button></div>
+      </div>
+    </div>
+  </article>
+</template>
+
+<template id="tplReview">
+  <article class="rcard">
+    <button type="button" class="thumb" aria-label="Zvětšit snímek"><span class="imgwrap"><img alt=""><svg class="overlay" preserveAspectRatio="none"></svg></span><span class="rconf"></span><span class="flag"></span><span class="rdate"></span></button>
+    <div class="rbody">
+      <p class="rtitle"></p>
+      <p class="raddr"></p>
+      <p class="rnote"></p>
+      <dl class="rfacts"></dl>
+      <div class="toggle" role="radiogroup" aria-label="Fotovoltaika">
+        <button type="button" role="radio" data-v="1">ANO</button>
+        <button type="button" role="radio" data-v="0">NE</button>
+      </div>
+    </div>
+  </article>
+</template>
+
+<dialog id="zoom"><div class="zstage"><figure class="imgwrap"><img alt=""><svg class="overlay" preserveAspectRatio="none"></svg></figure></div><p class="zcap"></p>
+  <div class="zbar"><button type="button" class="secondary zminus" aria-label="Oddálit">−</button><button type="button" class="secondary zfit">Celý snímek</button><button type="button" class="secondary zplus" aria-label="Přiblížit">+</button><span class="hint">Kolečko nebo prsty přibližují, tažením posunete.</span><form method="dialog"><button class="primary">Zavřít</button></form></div></dialog>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
