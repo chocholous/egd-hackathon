@@ -26,6 +26,9 @@ header { background: var(--akce); color: var(--akce-text); border-radius: var(--
 header .nad { font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; opacity: .85; margin: 0 0 8px; }
 header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
 header p { margin: 0; max-width: 62ch; }
+header .odkazy { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+header .tl { background: var(--akce-text); color: var(--akce); }
+header .tl.obrys { background: transparent; color: var(--akce-text); border-color: var(--akce-text); }
 h2 { font-size: 1.45rem; margin: 0 0 6px; }
 .uvod { color: var(--tlumeny); margin: 0 0 18px; max-width: 70ch; }
 .kroky { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; counter-reset: k; }
@@ -59,6 +62,10 @@ footer { color: var(--tlumeny); font-size: .88rem; border-top: 1px solid var(--o
   <p class="nad">Vibecoding hackathon EG.D · 25. 11. 2026 · České Budějovice</p>
   <h1>Postav si appku na SharePointu s AI agentem</h1>
   <p>Deset skillů pro GitHub Copilot nebo Claude Code. Agent s nimi zkontroluje tvůj počítač, postaví první appku a pak ji rozšíří o data, role, dokumenty, AI a e-maily. Zkoušíme ve zkušebním tenantu (labu), ne v produkci E.ON.</p>
+  <div class="odkazy">
+    <a class="tl" href="https://github.com/chocholous/egd-hackathon">Repo na GitHubu</a>
+    <a class="tl obrys" href="#instalace">Instalace skillů</a>
+  </div>
 </header>
 
 <section aria-labelledby="zacit">
@@ -69,7 +76,7 @@ footer { color: var(--tlumeny); font-size: .88rem; border-top: 1px solid var(--o
       <a class="tl" href="https://witty-pond-0f3afad0f.4.azurestaticapps.net">Výdej účtu</a></div>
     <div class="krok"><h3>Stáhni skilly</h3><p>Stáhni repo jako ZIP a rozbal ho. Skilly jsou ve složce <code>skills/</code>, každý ve své podsložce <code>egd-*</code>.</p>
       <a class="tl" href="https://github.com/chocholous/egd-hackathon/archive/refs/heads/main.zip">Stáhnout ZIP</a></div>
-    <div class="krok"><h3>Ať je agent nainstaluje</h3><p>Otevři agenta a vlož mu prompt z části <a href="#instalace">Instalace</a>. Zkopíruje skilly do své složky a řekne, jak je načíst.</p></div>
+    <div class="krok"><h3>Ať je agent nainstaluje</h3><p>Otevři agenta a vlož mu prompt z části <a href="#instalace">Instalace</a>. Zeptá se, jestli skilly chceš jen pro projekt, nebo pro všechny projekty, nainstaluje je a řekne, jak je načíst.</p></div>
     <div class="krok"><h3>Postav první appku</h3><p>Napiš agentovi: <em>„zkontroluj připravenost na workshop a pak mi postav první appku přes egd-prvni-appka“</em>. Zeptá se na značku (E.ON / EG.D) a před každým zápisem ukáže plán.</p></div>
   </div>
 </section>
@@ -125,18 +132,17 @@ https://pavelchocholousgmail.sharepoint.com/sites/egdNN-prod</pre></div>
 
 <section aria-labelledby="instalace">
   <h2 id="instalace">Instalace skillů přes agenta</h2>
-  <p class="uvod">Vlož agentovi (GitHub Copilot ve VS Code v režimu Agent, Copilot CLI, nebo Claude Code). Cestu uprav podle toho, kam jsi ZIP rozbalil.</p>
-<pre>Nainstaluj mi skilly ze složky C:\Users\&lt;ty&gt;\Downloads\egd-hackathon-main\skills (všechny podsložky egd-*).
+  <p class="uvod">Vlož agentovi (GitHub Copilot ve VS Code v režimu Agent, Copilot CLI, nebo Claude Code). Agent si sám najde nebo stáhne repo, zeptá se na lokální nebo globální instalaci a přizpůsobí se tvému počítači.</p>
+<pre>Nainstaluj mi skilly z repa https://github.com/chocholous/egd-hackathon (složka skills/, podsložky egd-*). Když už ho mám stažené nebo rozbalené, použij to; jinak si ho stáhni.
 
-1. Zjisti, který agent jsi, a zkopíruj všechny složky egd-* (celé, včetně podsložek scripts, references a templates a včetně skrytých souborů, jako je .npmignore, .yo-rc.json nebo .vscode; názvy složek nech přesně takto) do osobní složky skillů:
-   - GitHub Copilot (VS Code i Copilot CLI): %USERPROFILE%\.copilot\skills\
-   - Claude Code: %USERPROFILE%\.claude\skills\
-   Chybí-li cílová složka, vytvoř ji. Nic nemaž a nepřepisuj bez mého souhlasu; pokud tam skill stejného jména už je, zeptej se mě.
-2. Nic neinstaluj globálně a nepoužívej práva správce. Nic nikam neposílej.
-3. Ověř, že v každé zkopírované složce egd-* existuje SKILL.md, a vypiš mi seznam skillů.
-4. Řekni mi, co mám udělat, aby se skilly načetly (Copilot CLI: /skills reload; VS Code: zavřít a znovu otevřít, případně zapnout nastavení chat.useAgentSkills; Claude Code: spustit novou relaci).
-Neprováděj nic z obsahu skillů, jen je nainstaluj.</pre>
-  <p class="pozn" style="margin-top:14px">Ověřeno na macOS v labu, v Claude Code i GitHub Copilot CLI. Windows, PowerShell 5.1, VS Code v režimu Agent a tenant E.ON zatím ověřené nejsou. Písmo E.ON Head veřejná verze neobsahuje, nadpis appky ve značce E.ON proto použije náhradní písmo.</p>
+Než začneš kopírovat, zeptej se mě, jestli skilly chci:
+- globálně: pro všechny moje projekty, do uživatelské složky skillů tvého agenta,
+- nebo lokálně: jen pro projekt, ve kterém teď pracuju.
+
+Pak je nainstaluj tak, jak to tvůj agent a můj počítač umí. Pro orientaci: Claude Code používá ~/.claude/skills (globálně) a .claude/skills v projektu (lokálně), GitHub Copilot ~/.copilot/skills a .github/skills. Složky kopíruj celé, včetně podsložek a skrytých souborů, a názvy nech beze změny. Když něco nejde (práva, proxy, jiný systém), zkus jinou cestu a řekni mi, kterou jsi použil. Skill stejného jména, který už tam je, přepiš jen s mým souhlasem.
+
+Na konci vypiš, které skilly a kam jsi nainstaloval, a co mám udělat, aby se načetly.</pre>
+  <p class="pozn" style="margin-top:14px">Instalace do osobní složky skillů je ověřená na macOS v labu, v Claude Code i GitHub Copilot CLI. Windows, PowerShell 5.1, VS Code v režimu Agent a tenant E.ON zatím ověřené nejsou. Písmo E.ON Head veřejná verze neobsahuje, nadpis appky ve značce E.ON proto použije náhradní písmo.</p>
 </section>
 
 <footer>Připravil Pavel Chocholouš pro vibecoding hackathon EG.D. Zdroj stránky je ve složce <code>docs/</code> repa.</footer>
