@@ -40,5 +40,5 @@ e-maily, interní adresy a ID a upraveno proti Pavlově instalaci:
   `@example.com`, telefony `+420 000 000 …` a adresy; e-maily v testech devkitu jsou `@contoso.cz`,
 - testy šablony devkitu po úpravě: 137 z 140 prošlo, tytéž 3 padají i v neupravené verzi.
 
-Písma PPF v `ppf-material` zůstávají. Upravené soubory šablony devkitu neodpovídají otiskům v `otisky.json`,
+Písma PPF byla z `ppf-material` odstraněna (ukázky použijí náhradní písmo). Upravené soubory šablony devkitu neodpovídají otiskům v `otisky.json`,
 takže `devkit update` je u nich ukáže jako změněné uživatelem.
